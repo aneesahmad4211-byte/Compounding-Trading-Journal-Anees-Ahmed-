@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anees SMC — Trading Journal</title>
+<style>
+  :root{
+    --bg:#0B1220;
+    --card:#121B2E;
+    --card-border:#1F2C45;
+    --gold:#F5B93F;
+    --green:#37D89A;
+    --red:#F0596B;
+    --text:#E7ECF5;
+    --muted:#7C8AA5;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Segoe UI',Arial,sans-serif;
+    padding:16px 14px 40px;
+    max-width:480px;
+    margin:0 auto;
+  }
+  .banner{
+    background:linear-gradient(90deg,#1E8F6B,#2FBE8F);
+    border-radius:14px;
+    padding:14px 18px;
+    font-weight:700;
+    font-size:15px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:16px;
+    color:#06251A;
+  }
+  .alarm-banner{
+    background:linear-gradient(90deg,#B3271E,#F0596B);
+    border-radius:14px;
+    padding:14px 18px;
+    font-weight:700;
+    font-size:14px;
+    color:#fff;
+    margin-bottom:16px;
+    display:none;
+    animation: blink 1s infinite;
+  }
+  @keyframes blink{
+    0%,100%{opacity:1;}
+    50%{opacity:0.35;}
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:16px;
+    padding:18px 20px;
+    margin-bottom:14px;
+  }
+  .label{
+    color:var(--muted);
+    font-size:13px;
+    margin-bottom:6px;
+  }
+  .big{
+    font-size:32px;
+    font-weight:800;
+  }
+  .green{color:var(--green);}
+  .gold{color:var(--gold);}
+  .red{color:var(--red);}
+  .row2{
+    display:flex;
+    gap:14px;
+  }
+  .row2 .card{flex:1;}
+  .phase-badge{
+    display:inline-block;
+    background:#1F2C45;
+    color:var(--gold);
+    font-size:12px;
+    font-weight:700;
+    padding:3px 10px;
+    border-radius:20px;
+    margin-left:8px;
+  }
+  .sl-tp{
+    display:flex;
+    gap:14px;
+  }
+  .sl-tp .box{
+    flex:1;
+    background:#0F1728;
+    border:1px solid var(--card-border);
+    border-radius:12px;
+    padding:12px 14px;
+    text-align:center;
+  }
+  .sl-tp .box .amt{font-size:20px;font-weight:800;}
+  .risk-today{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  button{
+    border:none;
+    border-radius:12px;
+    padding:14px 0;
+    font-size:15px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .btnrow{
+    display:flex;
+    gap:12px;
+    margin:4px 0 16px;
+  }
+  .btnrow button{flex:1;}
+  #resetBtn{
+    width:100%;
+    background:transparent;
+    border:1px solid var(--card-border);
+    color:var(--muted);
+    padding:10px 0;
+    font-size:13px;
+    font-weight:600;
+  }
+  .chart-title{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-weight:700;
+    margin-bottom:10px;
+  }
+  svg{display:block;width:100%;height:auto;}
+  .warn{
+    background:#3A1620;
+    border:1px solid var(--red);
+    color:var(--red);
+    border-radius:12px;
+    padding:10px 14px;
+    font-size:13px;
+    font-weight:600;
+    margin-bottom:14px;
+    display:none;
+  }
+  .form-title{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-weight:700;
+    font-size:17px;
+    margin-bottom:14px;
+  }
+  .field{margin-bottom:14px;}
+  .field label{
+    display:block;
+    color:var(--muted);
+    font-size:13px;
+    margin-bottom:6px;
+  }
+  .field input, .field select, .field textarea{
+    width:100%;
+    background:#0F1728;
+    border:1px solid var(--card-border);
+    border-radius:10px;
+    padding:12px 14px;
+    color:var(--text);
+    font-size:15px;
+    font-family:inherit;
+  }
+  .field textarea{resize:vertical;min-height:60px;}
+  .logBtn{
+    width:100%;
+    background:var(--gold);
+    color:#2B1D00;
+    font-size:16px;
+    padding:14px 0;
+  }
+  .no-trade-btn{
+    width:100%;
+    background:transparent;
+    border:1px solid var(--gold);
+    color:var(--gold);
+    padding:12px 0;
+    margin-top:10px;
+  }
+  .history-item{
+    background:#0F1728;
+    border:1px solid var(--card-border);
+    border-radius:12px;
+    padding:12px 14px;
+    margin-bottom:10px;
+    position:relative;
+  }
+  .history-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:6px;
+  }
+  .pair-name{font-weight:700;font-size:15px;}
+  .badge{
+    font-size:11px;
+    font-weight:700;
+    padding:2px 9px;
+    border-radius:20px;
+  }
+  .badge-win{background:#123625;color:var(--green);}
+  .badge-loss{background:#3A1620;color:var(--red);}
+  .badge-open{background:#2B2A12;color:var(--gold);}
+  .badge-notrade{background:#1F2C45;color:var(--muted);}
+  .hist-detail{
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.6;
+  }
+  .del-btn{
+    position:absolute;
+    top:10px;
+    right:10px;
+    background:transparent;
+    border:none;
+    color:var(--muted);
+    font-size:16px;
+    padding:2px 6px;
+    cursor:pointer;
+  }
+  .del-btn:hover{color:var(--red);}
+  .empty-state{
+    color:var(--muted);
+    font-size:13px;
+    text-align:center;
+    padding:20px 0;
+  }
+  .footer-note{
+    color:var(--muted);
+    font-size:11px;
+    text-align:center;
+    margin-top:20px;
+    line-height:1.6;
+  }
+</style>
+</head>
+<body>
+
+  <div class="banner">🎯 Phase-Based Risk Journal <span id="phaseLabel" class="phase-badge">Phase 1</span></div>
+
+  <div id="alarmBanner" class="alarm-banner">🔴 NY 10:10 AM ho chuka — aaj ka trade ya "No Trade" reason log karo!</div>
+
+  <div id="warnBox" class="warn">⚠️ 3 consecutive losses — risk auto-dropped to next phase.</div>
+
+  <div class="card">
+    <div class="label">Balance</div>
+    <div class="big green" id="balance">$100.00</div>
+  </div>
+
+  <div class="card risk-today">
+    <div>
+      <div class="label">Risk Today (current phase)</div>
+      <div class="big gold" id="riskPctToday">5%</div>
+    </div>
+  </div>
+
+  <div class="sl-tp" style="margin-bottom:14px;">
+    <div class="box">
+      <div class="label">Next SL $ (Risk)</div>
+      <div class="amt red" id="nextSL">$5.00</div>
+    </div>
+    <div class="box">
+      <div class="label">Next Target $ (1:3)</div>
+      <div class="amt green" id="nextTP">$15.00</div>
+    </div>
+  </div>
+
+  <div class="row2">
+    <div class="card">
+      <div class="label">Wins</div>
+      <div class="big green" id="wins">0</div>
+    </div>
+    <div class="card">
+      <div class="label">Losses</div>
+      <div class="big red" id="losses">0</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="label">Win %</div>
+    <div class="big gold" id="winPct">0%</div>
+  </div>
+
+  <div class="card">
+    <div class="chart-title">📈 Capital Growth</div>
+    <svg id="chart" viewBox="0 0 300 140" preserveAspectRatio="none"></svg>
+  </div>
+
+  <div class="card">
+    <div class="form-title">➕ Log Trade</div>
+
+    <div class="field">
+      <label>Pair</label>
+      <input type="text" id="pair" placeholder="e.g. EURUSD / XAUUSD">
+    </div>
+
+    <div class="field">
+      <label>Entry</label>
+      <input type="text" id="entry" placeholder="20100">
+    </div>
+
+    <div class="field">
+      <label>SL (pts)</label>
+      <input type="text" id="slPts" placeholder="50">
+    </div>
+
+    <div class="field">
+      <label>Type</label>
+      <select id="type">
+        <option value="Long">📈 Long</option>
+        <option value="Short">📉 Short</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Setup</label>
+      <select id="setup">
+        <option value="">Select...</option>
+        <option value="BSL Sweep">BSL Sweep</option>
+        <option value="SSL Sweep">SSL Sweep</option>
+        <option value="Time + Price">Time + Price</option>
+        <option value="Seek & Destroy">Seek & Destroy</option>
+        <option value="Equal Highs/Lows">Equal Highs/Lows</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Reason</label>
+      <textarea id="reason" placeholder="SSL, BSL..."></textarea>
+    </div>
+
+    <div class="field">
+      <label>Result (log after outcome is known)</label>
+      <select id="result">
+        <option value="Open">Open</option>
+        <option value="Win">Win</option>
+        <option value="Loss">Loss</option>
+      </select>
+    </div>
+
+    <button class="logBtn" id="logTradeBtn">Log Trade</button>
+    <button class="no-trade-btn" id="noTradeBtn">🚫 No Trade Today</button>
+  </div>
+
+  <div class="card">
+    <div class="form-title">🕓 Trade History</div>
+    <div id="historyList"></div>
+  </div>
+
+  <button id="resetBtn">Reset Journal</button>
+
+  <div class="footer-note">
+    Phase 1 (Trade 1–15): 5% risk · Phase 2 (16–30): 4% · Phase 3 (31–45): 3% · Phase 4 (46+): 2%.<br>
+    3 consecutive losses = auto risk drop. Reward = 3x Risk (1:3 RR).<br>
+    Phone alarm set daily @ NY 10:10 AM — is app ko bhi kholo taake reminder banner dikhe.
+  </div>
+
+<script>
+const STORAGE_KEY = 'anees-journal-trades-v2';
+const RISK_TABLE = {1:0.05, 2:0.04, 3:0.03, 4:0.02};
+const BASE_CAPITAL = 100;
+
+let trades = []; // each: {id, ts, pair, entry, slPts, type, setup, reason, result, noTrade, noTradeReason}
+
+function autoPhaseByCount(count){
+  if(count < 15) return 1;
+  if(count < 30) return 2;
+  if(count < 45) return 3;
+  return 4;
+}
+
+// Replays all completed trades in chronological order to derive capital/phase/wins/losses
+function computeState(){
+  let capital = BASE_CAPITAL;
+  let phase = 1;
+  let wins = 0, losses = 0, consecutiveLosses = 0, tradeCount = 0;
+  let history = [BASE_CAPITAL];
+
+  const ordered = [...trades].filter(t => !t.noTrade).sort((a,b) => a.ts - b.ts);
+
+  for(const t of ordered){
+    if(t.result !== 'Win' && t.result !== 'Loss') continue;
+    const riskPct = RISK_TABLE[phase];
+    const riskAmt = capital * riskPct;
+    const targetAmt = riskAmt * 3;
+    t._riskAmt = riskAmt;
+    t._targetAmt = targetAmt;
+    t._phaseAtLog = phase;
+
+    if(t.result === 'Win'){
+      capital += targetAmt;
+      wins++;
+      consecutiveLosses = 0;
+    } else {
+      capital -= riskAmt;
+      losses++;
+      consecutiveLosses++;
+      if(consecutiveLosses >= 3){
+        phase = Math.min(phase + 1, 4);
+        consecutiveLosses = 0;
+      }
+    }
+    tradeCount++;
+    const thresholdPhase = autoPhaseByCount(tradeCount);
+    if(thresholdPhase > phase) phase = thresholdPhase;
+    history.push(Math.round(capital * 100) / 100);
+  }
+
+  return { capital, phase, wins, losses, consecutiveLosses, history, tradeCount };
+}
+
+function render(){
+  const s = computeState();
+
+  document.getElementById('balance').textContent = '$' + s.capital.toFixed(2);
+  document.getElementById('wins').textContent = s.wins;
+  document.getElementById('losses').textContent = s.losses;
+  const totalTrades = s.wins + s.losses;
+  const winPct = totalTrades === 0 ? 0 : Math.round((s.wins/totalTrades)*100);
+  document.getElementById('winPct').textContent = winPct + '%';
+  document.getElementById('phaseLabel').textContent = 'Phase ' + s.phase;
+
+  const riskPct = RISK_TABLE[s.phase];
+  document.getElementById('riskPctToday').textContent = Math.round(riskPct*100) + '%';
+  const riskAmt = s.capital * riskPct;
+  const targetAmt = riskAmt * 3;
+  document.getElementById('nextSL').textContent = '$' + riskAmt.toFixed(2);
+  document.getElementById('nextTP').textContent = '$' + targetAmt.toFixed(2);
+
+  document.getElementById('warnBox').style.display = s.consecutiveLosses >= 2 && s.consecutiveLosses < 3 ? 'none' : (s.consecutiveLosses === 0 ? 'none' : 'none');
+
+  drawChart(s.history);
+  renderHistory();
+  checkAlarm();
+}
+
+function drawChart(data){
+  const svg = document.getElementById('chart');
+  const w = 300, h = 140, pad = 8;
+  const min = Math.min(...data);
+  const max = Math.max(...data);
+  const range = (max - min) || 1;
+  const stepX = data.length > 1 ? (w - pad*2) / (data.length - 1) : 0;
+
+  let points = data.map((v,i) => {
+    const x = pad + i*stepX;
+    const y = h - pad - ((v - min)/range) * (h - pad*2);
+    return x.toFixed(1) + ',' + y.toFixed(1);
+  }).join(' ');
+
+  const lastUp = data.length > 1 && data[data.length-1] >= data[0];
+  const strokeColor = lastUp ? '#37D89A' : '#F0596B';
+
+  svg.innerHTML = `
+    <polyline points="${points}" fill="none" stroke="${strokeColor}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    ${data.map((v,i)=>{
+      const x = pad + i*stepX;
+      const y = h - pad - ((v - min)/range) * (h - pad*2);
+      return i === data.length-1 ? `<circle cx="${x}" cy="${y}" r="3.5" fill="${strokeColor}"/>` : '';
+    }).join('')}
+  `;
+}
+
+function renderHistory(){
+  const list = document.getElementById('historyList');
+  if(trades.length === 0){
+    list.innerHTML = '<div class="empty-state">Koi trade log nahi hua abhi tak.</div>';
+    return;
+  }
+  const sorted = [...trades].sort((a,b) => b.ts - a.ts);
+  list.innerHTML = sorted.map(t => {
+    const dateStr = new Date(t.ts).toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });
+    if(t.noTrade){
+      return `
+        <div class="history-item">
+          <button class="del-btn" onclick="deleteTrade(${t.id})">🗑</button>
+          <div class="history-top">
+            <span class="pair-name">No Trade</span>
+            <span class="badge badge-notrade">SKIPPED</span>
+          </div>
+          <div class="hist-detail">${dateStr}<br>Reason: ${t.noTradeReason || '—'}</div>
+        </div>`;
+    }
+    const badgeClass = t.result === 'Win' ? 'badge-win' : t.result === 'Loss' ? 'badge-loss' : 'badge-open';
+    const riskLine = (t._riskAmt !== undefined) ? `Risk: $${t._riskAmt.toFixed(2)} · Target: $${t._targetAmt.toFixed(2)} · Phase ${t._phaseAtLog}` : 'Pending result';
+    return `
+      <div class="history-item">
+        <button class="del-btn" onclick="deleteTrade(${t.id})">🗑</button>
+        <div class="history-top">
+          <span class="pair-name">${t.pair || '—'} · ${t.type}</span>
+          <span class="badge ${badgeClass}">${t.result.toUpperCase()}</span>
+        </div>
+        <div class="hist-detail">
+          ${dateStr} · Entry: ${t.entry || '—'} · SL: ${t.slPts || '—'} pts<br>
+          Setup: ${t.setup || '—'}<br>
+          ${t.reason ? 'Reason: ' + t.reason + '<br>' : ''}
+          ${riskLine}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function deleteTrade(id){
+  trades = trades.filter(t => t.id !== id);
+  save();
+  render();
+}
+
+function isLoggedToday(){
+  const nyToday = new Date().toLocaleDateString('en-CA', {timeZone:'America/New_York'});
+  return trades.some(t => {
+    const tDate = new Date(t.ts).toLocaleDateString('en-CA', {timeZone:'America/New_York'});
+    return tDate === nyToday;
+  });
+}
+
+function checkAlarm(){
+  const nyNow = new Date(new Date().toLocaleString('en-US', {timeZone:'America/New_York'}));
+  const nyHour = nyNow.getHours();
+  const nyMin = nyNow.getMinutes();
+  const pastAlarmTime = (nyHour > 10) || (nyHour === 10 && nyMin >= 10);
+  const banner = document.getElementById('alarmBanner');
+  if(pastAlarmTime && !isLoggedToday()){
+    banner.style.display = 'block';
+  } else {
+    banner.style.display = 'none';
+  }
+}
+
+document.getElementById('logTradeBtn').addEventListener('click', () => {
+  const pair = document.getElementById('pair').value.trim();
+  const entry = document.getElementById('entry').value.trim();
+  const slPts = document.getElementById('slPts').value.trim();
+  const type = document.getElementById('type').value;
+  const setup = document.getElementById('setup').value;
+  const reason = document.getElementById('reason').value.trim();
+  const result = document.getElementById('result').value;
+
+  if(!pair){ alert('Pair likho pehle'); return; }
+
+  trades.push({
+    id: Date.now(),
+    ts: Date.now(),
+    pair, entry, slPts, type, setup, reason, result,
+    noTrade: false
+  });
+
+  document.getElementById('pair').value = '';
+  document.getElementById('entry').value = '';
+  document.getElementById('slPts').value = '';
+  document.getElementById('reason').value = '';
+  document.getElementById('setup').value = '';
+  document.getElementById('result').value = 'Open';
+
+  save();
+  render();
+});
+
+document.getElementById('noTradeBtn').addEventListener('click', () => {
+  const reason = prompt('Aaj trade kyun nahi liya? (reason likho)');
+  if(reason === null) return;
+  trades.push({
+    id: Date.now(),
+    ts: Date.now(),
+    noTrade: true,
+    noTradeReason: reason || '—'
+  });
+  save();
+  render();
+});
+
+document.getElementById('resetBtn').addEventListener('click', async () => {
+  if(!confirm('Reset journal — sab trades delete ho jayenge?')) return;
+  trades = [];
+  save();
+  render();
+});
+
+function save(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(trades));
+  }catch(e){ console.error('save failed', e); }
+}
+
+function load(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      trades = JSON.parse(raw);
+    }
+  }catch(e){
+    // no saved trades yet
+  }
+  render();
+}
+
+window.deleteTrade = deleteTrade;
+load();
+setInterval(checkAlarm, 30000);
+</script>
+</body>
+</html>
